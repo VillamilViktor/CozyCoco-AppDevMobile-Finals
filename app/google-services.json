@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "578681360309",
-    "project_id": "cozycoco-d9e84",
-    "storage_bucket": "cozycoco-d9e84.firebasestorage.app"
+    "project_number": "180575510826",
+    "project_id": "cozycoco-ce509",
+    "storage_bucket": "cozycoco-ce509.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:578681360309:android:a4f1fb25fbef0735cc53fc",
+        "mobilesdk_app_id": "1:180575510826:android:03d16c617dae54659fbe53",
         "android_client_info": {
           "package_name": "com.example.cozycoco"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAMeNNYwPbOPFPkkleSNLnf48IXW7ycAsA"
+          "current_key": "AIzaSyDYtMAJTKUP5013lVS4eEhFE66gZyxpbkI"
         }
       ],
       "services": {
