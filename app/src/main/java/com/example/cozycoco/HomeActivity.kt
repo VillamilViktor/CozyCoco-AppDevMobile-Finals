@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
-
+import com.google.android.material.bottomnavigation.BottomNavigationView
 class HomeActivity : AppCompatActivity() {
 
     private val auth = Firebase.auth
@@ -72,6 +72,30 @@ class HomeActivity : AppCompatActivity() {
             Toast.makeText(this, "Logged out successfully!", Toast.LENGTH_SHORT).show()
             goToLogin()
         }
+
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+        bottomNavigation.selectedItemId = R.id.nav_timer   // set BEFORE the listener
+
+        bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_timer -> true  // already here
+                R.id.nav_todo -> {
+                    Toast.makeText(this, "To-do coming soon", Toast.LENGTH_SHORT).show()
+                    // startActivity(Intent(this, TodoActivity::class.java))
+                    false
+                }
+                R.id.nav_stats -> {
+                    Toast.makeText(this, "Stats coming soon", Toast.LENGTH_SHORT).show()
+                    false
+                }
+                R.id.nav_profile -> {
+                    Toast.makeText(this, "Profile coming soon", Toast.LENGTH_SHORT).show()
+                    false
+                }
+                else -> false
+            }
+        }
+
     }
 
     private fun goToLogin() {
