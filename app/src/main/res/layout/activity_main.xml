@@ -20,7 +20,7 @@
             android:layout_gravity="center_horizontal"
             android:text="Cozy Coco"
             android:textColor="#6B4A35"
-            android:textSize="16sp"
+            android:textSize="40sp"
             android:textStyle="bold" />
 
         <!-- Title -->
@@ -30,9 +30,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="48dp"
-            android:text="Create Your Account"
+            android:text="Account Registration"
             android:textColor="#6B4A35"
-            android:textSize="26sp"
+            android:textSize="32sp"
             android:textStyle="bold" />
 
         <!-- Email -->
@@ -95,7 +95,8 @@
         <!-- Register button -->
         <Button
             android:id="@+id/btnRegister"
-            android:layout_width="match_parent"
+            android:layout_gravity="center_horizontal"
+            android:layout_width="wrap_content"
             android:layout_height="52dp"
             android:layout_marginTop="24dp"
             android:backgroundTint="#6B4A35"

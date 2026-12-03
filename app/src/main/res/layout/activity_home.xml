@@ -18,7 +18,6 @@
         android:textStyle="bold" />
 
 
-
     <Button
         android:id="@+id/btnLogout"
         android:layout_width="wrap_content"
@@ -29,4 +28,14 @@
         android:text="Log out"
         android:textColor="#FFFFFF" />
 
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu"
+
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+
 </LinearLayout>
+
