@@ -1,19 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <item
-        android:id="@+id/todo"
-        android:icon="@drawable/todo"
-        />
-
-    <item
-        android:id="@+id/nav_main"
-        android:icon="@drawable/timer"
-        android:title="Main" />
-
-    <item
-        android:id="@+id/nav_profile"
-        android:icon="@drawable/monitoring"
-        android:title="Profile" />
-
+    <item android:id="@+id/nav_todo"    android:icon="@drawable/event_list"     android:title="To-do" />
+    <item android:id="@+id/nav_timer"   android:icon="@drawable/timer"          android:title="Timer" />
+    <item android:id="@+id/nav_stats"   android:icon="@drawable/monitoring"     android:title="Stats" />
+    <item android:id="@+id/nav_profile" android:icon="@drawable/account_circle" android:title="Profile" />
 </menu>
+

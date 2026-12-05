@@ -16,6 +16,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import java.util.Calendar
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -66,7 +67,7 @@ class MainActivity : AppCompatActivity() {
         val dialog = DatePickerDialog(
             this,
             { _, year, month, day ->
-                etBirthday.setText(String.format("%04d-%02d-%02d", year, month + 1, day))
+                etBirthday.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day))
             },
             cal.get(Calendar.YEAR) - 18,
             cal.get(Calendar.MONTH),
