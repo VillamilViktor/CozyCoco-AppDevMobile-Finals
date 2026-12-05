@@ -6,28 +6,19 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 
-class ActivityLogin : AppCompatActivity() {
+/** Login: sign in with saved credentials (activity_login) */
+class LoginActivity : BaseActivity() {
 
     private val auth = Firebase.auth
     private val db = Firebase.firestore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
 
         val etUsername = findViewById<EditText>(R.id.etUsername)
         val etPassword = findViewById<EditText>(R.id.etPassword)
@@ -65,8 +56,7 @@ class ActivityLogin : AppCompatActivity() {
                             btnLogin.isEnabled = true
                             if (task.isSuccessful) {
                                 Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show()
-                                startActivity(Intent(this, HomeActivity::class.java))
-                                finish()
+                                goToMain()
                             } else {
                                 Toast.makeText(this, "Invalid username or password", Toast.LENGTH_LONG).show()
                             }
@@ -79,7 +69,7 @@ class ActivityLogin : AppCompatActivity() {
         }
 
         tvRegister.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
+            startActivity(Intent(this, RegisterActivity::class.java))
             finish()
         }
     }

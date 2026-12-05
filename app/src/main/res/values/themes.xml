@@ -3,6 +3,7 @@
     <style name="Base.Theme.CozyCoco" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorSecondaryContainer">@color/cozy_indicator</item>
     </style>
 
     <style name="Theme.CozyCoco" parent="Base.Theme.CozyCoco" />

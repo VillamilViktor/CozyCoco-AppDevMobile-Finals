@@ -1,162 +1,225 @@
 package com.example.cozycoco
 
-import android.app.DatePickerDialog
-import android.content.Intent
+import android.media.MediaPlayer
 import android.os.Bundle
-import android.util.Patterns
+import android.os.CountDownTimer
 import android.widget.Button
-import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.appcompat.app.AlertDialog
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
-import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+/**
+ * Pomodoro Timer (Main Activity): focus / break countdown with start, pause, reset
+ * and a music note icon that opens a picker with 5 tracks. (activity_main)
+ */
+class MainActivity : BaseActivity() {
+
+    // Change these to 1 if you want to test quickly
+    private enum class Mode(val minutes: Int) {
+        FOCUS(25), SHORT_BREAK(5), LONG_BREAK(15)
+    }
 
     private val auth = Firebase.auth
     private val db = Firebase.firestore
+    private var mode = Mode.FOCUS
+    private var timeLeftMs = Mode.FOCUS.minutes * 60_000L
+    private var isRunning = false
+    private var completedFocus = 0
+    private var timer: CountDownTimer? = null
 
-    private lateinit var etEmail: EditText
-    private lateinit var etUsername: EditText
-    private lateinit var etBirthday: EditText
-    private lateinit var etPassword: EditText
-    private lateinit var etConfirmPassword: EditText
-    private lateinit var btnRegister: Button
-    private lateinit var tvLogin: TextView
+    private var player: MediaPlayer? = null
+    private var selectedTrack = -1 // -1 = no music
+
+    private lateinit var tvTimer: TextView
+    private lateinit var tvMusic: TextView
+    private lateinit var tvModeFocus: TextView
+    private lateinit var tvModeShort: TextView
+    private lateinit var tvModeLong: TextView
+    private lateinit var btnStart: Button
+    private lateinit var btnPause: Button
+    private lateinit var btnReset: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (!requireLogin()) return // not signed in -> LoginActivity
         setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
 
-        etEmail = findViewById(R.id.etEmail)
-        etUsername = findViewById(R.id.etUsername)
-        etBirthday = findViewById(R.id.etBirthday)
-        etPassword = findViewById(R.id.etPassword)
-        etConfirmPassword = findViewById(R.id.etConfirmPassword)
-        btnRegister = findViewById(R.id.btnRegister)
-        tvLogin = findViewById(R.id.tvLogin)
+        tvTimer = findViewById(R.id.tvTimer)
+        tvMusic = findViewById(R.id.tvMusic)
+        tvModeFocus = findViewById(R.id.tvModeFocus)
+        tvModeShort = findViewById(R.id.tvModeShort)
+        tvModeLong = findViewById(R.id.tvModeLong)
+        btnStart = findViewById(R.id.btnStart)
+        btnPause = findViewById(R.id.btnPause)
+        btnReset = findViewById(R.id.btnReset)
 
-        etBirthday.setOnClickListener { showDatePicker() }
-        btnRegister.setOnClickListener { attemptRegister() }
-        tvLogin.setOnClickListener {
-            startActivity(Intent(this, ActivityLogin::class.java))
-        }
+        // Default music comes from Settings
+        selectedTrack = settings.defaultMusic
+        loadTrack()
+
+        btnStart.setOnClickListener { startTimer() }
+        btnPause.setOnClickListener { pauseTimer() }
+        btnReset.setOnClickListener { resetTimer() }
+        findViewById<ImageButton>(R.id.btnMusic).setOnClickListener { showMusicPicker() }
+
+        tvModeFocus.setOnClickListener { switchMode(Mode.FOCUS) }
+        tvModeShort.setOnClickListener { switchMode(Mode.SHORT_BREAK) }
+        tvModeLong.setOnClickListener { switchMode(Mode.LONG_BREAK) }
+
+        updateUi()
+        setupBottomNav(R.id.nav_timer)
     }
 
-    override fun onStart() {
-        super.onStart()
-        // Already signed in? Skip registration.
-        if (auth.currentUser != null) goToHome()
+    override fun onDestroy() {
+        timer?.cancel()
+        player?.release()
+        player = null
+        super.onDestroy()
     }
 
-    private fun showDatePicker() {
-        val cal = Calendar.getInstance()
-        val dialog = DatePickerDialog(
-            this,
-            { _, year, month, day ->
-                etBirthday.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day))
-            },
-            cal.get(Calendar.YEAR) - 18,
-            cal.get(Calendar.MONTH),
-            cal.get(Calendar.DAY_OF_MONTH)
-        )
-        dialog.datePicker.maxDate = System.currentTimeMillis()
-        dialog.show()
-    }
 
-    private fun attemptRegister() {
-        val email = etEmail.text.toString().trim()
-        val username = etUsername.text.toString().trim()
-        val birthday = etBirthday.text.toString().trim()
-        val password = etPassword.text.toString()
-        val confirm = etConfirmPassword.text.toString()
 
-        when {
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches() ->
-                etEmail.error = "Enter a valid email"
-            username.isEmpty() ->
-                etUsername.error = "Enter a username"
-            birthday.isEmpty() ->
-                etBirthday.error = "Pick your birthday"
-            password.length < 6 ->
-                etPassword.error = "Password must be at least 6 characters"
-            password != confirm ->
-                etConfirmPassword.error = "Passwords don't match"
-            else -> registerUser(email, password, username, birthday)
-        }
-    }
 
-    private fun registerUser(email: String, password: String, username: String, birthday: String) {
-        btnRegister.isEnabled = false
+    // pomodoro timer
+    private fun startTimer() {
+        if (isRunning) return
+        isRunning = true
 
-        // 1. Create the account in Firebase Authentication
-        auth.createUserWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
-                if (!task.isSuccessful) {
-                    btnRegister.isEnabled = true
-                    Toast.makeText(
-                        this,
-                        task.exception?.localizedMessage ?: "Registration failed",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@addOnCompleteListener
-                }
-
-                val user = auth.currentUser ?: return@addOnCompleteListener
-
-                // 2. Save the profile in Firestore (age is saved too)
-                val userData = hashMapOf(
-                    "username" to username,
-                    "birthday" to birthday,
-                    "age" to calculateAge(birthday),
-                    "email" to email
-                )
-
-                db.collection("users")
-                    .document(user.uid)
-                    .set(userData)
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Registration Successful!", Toast.LENGTH_SHORT).show()
-                        goToHome()
-                    }
-                    .addOnFailureListener { e ->
-                        btnRegister.isEnabled = true
-                        Toast.makeText(
-                            this,
-                            "Account created, but profile saving failed: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        goToHome()
-                    }
+        timer = object : CountDownTimer(timeLeftMs, 1000) {
+            override fun onTick(msLeft: Long) {
+                timeLeftMs = msLeft
+                updateUi()
             }
+
+            override fun onFinish() {
+                timeLeftMs = 0
+                onSessionFinished()
+            }
+        }.start()
+
+        if (mode == Mode.FOCUS) playMusic()
+        updateUi()
     }
 
-    private fun calculateAge(birthday: String): Long {
-        val p = birthday.split("-")
-        val dob = Calendar.getInstance().apply {
-            set(p[0].toInt(), p[1].toInt() - 1, p[2].toInt())
+    private fun pauseTimer() {
+        timer?.cancel()
+        isRunning = false
+        pauseMusic()
+        updateUi()
+    }
+
+    private fun resetTimer() {
+        timer?.cancel()
+        isRunning = false
+        stopMusic()
+        timeLeftMs = mode.minutes * 60_000L
+        updateUi()
+    }
+
+    private fun switchMode(newMode: Mode) {
+        if (newMode == mode) return
+        mode = newMode
+        resetTimer()
+    }
+
+    private fun onSessionFinished() {
+        isRunning = false
+        stopMusic()
+
+        if (mode == Mode.FOCUS) {
+            completedFocus++
+            saveSession(Mode.FOCUS.minutes)
+            // Every 4th focus session earns a long break
+            mode = if (completedFocus % 4 == 0) Mode.LONG_BREAK else Mode.SHORT_BREAK
+            Toast.makeText(this, "Time to take a break!", Toast.LENGTH_LONG).show()
+        } else {
+            mode = Mode.FOCUS
+            Toast.makeText(this, "Break over. Ready to focus?", Toast.LENGTH_LONG).show()
         }
-        val today = Calendar.getInstance()
-        var age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR)
-        if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) age--
-        return age.toLong()
+
+        timeLeftMs = mode.minutes * 60_000L
+        updateUi()
     }
 
-    private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
-        finish()
+    private fun updateUi() {
+        val totalSeconds = (timeLeftMs + 999) / 1000
+        tvTimer.text = String.format(Locale.US, "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+
+        tvModeFocus.isSelected = mode == Mode.FOCUS
+        tvModeShort.isSelected = mode == Mode.SHORT_BREAK
+        tvModeLong.isSelected = mode == Mode.LONG_BREAK
+
+        btnStart.isEnabled = !isRunning
+        btnPause.isEnabled = isRunning
+
+        tvMusic.text = if (selectedTrack >= 0) "Music: ${MusicTracks.titles[selectedTrack]}" else "Music: off"
+    }
+
+    /** Saves one finished focus session so the History heatmap can show it. */
+    private fun saveSession(minutes: Int) {
+        val uid = auth.currentUser?.uid ?: return
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val session = hashMapOf(
+            "date" to today,
+            "minutes" to minutes,
+            "createdAt" to System.currentTimeMillis()
+        )
+        db.collection("users").document(uid).collection("sessions").add(session)
+    }
+
+    // ---------------- Music ----------------
+
+    private fun showMusicPicker() {
+        val items = (listOf("No music") + MusicTracks.titles).toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Choose music")
+            .setSingleChoiceItems(items, selectedTrack + 1) { dialog, which ->
+                selectedTrack = which - 1
+                loadTrack()
+                if (isRunning && mode == Mode.FOCUS) playMusic()
+                updateUi()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun loadTrack() {
+        player?.release()
+        player = null
+        if (selectedTrack < 0) return
+
+        val resId = MusicTracks.resId(this, selectedTrack)
+        if (resId == 0) {
+            Toast.makeText(
+                this,
+                "Add ${MusicTracks.rawName(selectedTrack)}.mp3 to res/raw",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        player = MediaPlayer.create(this, resId)?.apply { isLooping = true }
+    }
+
+    private fun playMusic() {
+        player?.let { if (!it.isPlaying) it.start() }
+    }
+
+    private fun pauseMusic() {
+        player?.let { if (it.isPlaying) it.pause() }
+    }
+
+    private fun stopMusic() {
+        player?.let {
+            if (it.isPlaying) it.pause()
+            it.seekTo(0)
+        }
     }
 }

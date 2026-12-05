@@ -2,4 +2,23 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Cozy Coco palette (light). Night versions are in values-night/colors.xml -->
+    <color name="cozy_bg">#FFF6EC</color>
+    <color name="cozy_primary">#6B4A35</color>
+    <color name="cozy_on_primary">#FFFFFF</color>
+    <color name="cozy_text">#6B4A35</color>
+    <color name="cozy_text_muted">#8A6F5C</color>
+    <color name="cozy_nav">#E8D5C4</color>
+    <color name="cozy_indicator">#D2B49A</color>
+    <color name="cozy_card">#FFFFFF</color>
+
+    <!-- Heatmap levels: 0 = no study, 4 = most study -->
+    <color name="heat_0">#EFE3D6</color>
+    <color name="heat_1">#E0C3A5</color>
+    <color name="heat_2">#C79A72</color>
+    <color name="heat_3">#A06F4A</color>
+    <color name="heat_4">#6B4A35</color>
+    <color name="heat_text_low">#6B4A35</color>
+    <color name="heat_text_high">#FFFFFF</color>
 </resources>

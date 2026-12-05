@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stats / History -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cozy_bg"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Study History"
+                android:textColor="@color/cozy_text"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <!-- Month switcher -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnPrevMonth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/cozy_button_tint"
+                    android:text="&lt;"
+                    android:textColor="@color/cozy_on_primary" />
+
+                <TextView
+                    android:id="@+id/tvMonth"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Month"
+                    android:textColor="@color/cozy_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnNextMonth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/cozy_button_tint"
+                    android:text="&gt;"
+                    android:textColor="@color/cozy_on_primary" />
+            </LinearLayout>
+
+            <!-- Weekday header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <TextView style="@style/WeekdayLabel" android:text="S" />
+                <TextView style="@style/WeekdayLabel" android:text="M" />
+                <TextView style="@style/WeekdayLabel" android:text="T" />
+                <TextView style="@style/WeekdayLabel" android:text="W" />
+                <TextView style="@style/WeekdayLabel" android:text="T" />
+                <TextView style="@style/WeekdayLabel" android:text="F" />
+                <TextView style="@style/WeekdayLabel" android:text="S" />
+            </LinearLayout>
+
+            <!-- Heatmap calendar (filled in by HistoryActivity.kt) -->
+            <GridLayout
+                android:id="@+id/gridHeatmap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:columnCount="7" />
+
+            <!-- Legend -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Less"
+                    android:textColor="@color/cozy_text_muted"
+                    android:textSize="12sp" />
+
+                <View style="@style/LegendBox" android:background="@color/heat_0" />
+                <View style="@style/LegendBox" android:background="@color/heat_1" />
+                <View style="@style/LegendBox" android:background="@color/heat_2" />
+                <View style="@style/LegendBox" android:background="@color/heat_3" />
+                <View style="@style/LegendBox" android:background="@color/heat_4" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="More"
+                    android:textColor="@color/cozy_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Selected day totals -->
+            <TextView
+                android:id="@+id/tvSelectedDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Date"
+                android:textColor="@color/cozy_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSelectedStats"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="0 sessions, 0 minutes"
+                android:textColor="@color/cozy_text_muted" />
+
+            <!-- Day-by-day record (filled in by HistoryActivity.kt) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Sessions this month"
+                android:textColor="@color/cozy_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/llDayList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>
